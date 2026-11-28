@@ -1,46 +1,54 @@
-# Getting Started with Create React App
+# Chess
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A two-player chess game in the browser, built with React and TypeScript. It knows the full rules of chess, including castling, en passant, promotion, check, checkmate and stalemate.
 
-## Available Scripts
+**Play it:** https://devbasilmartin.github.io/chess-app/
 
-In the project directory, you can run:
+![The board mid-game, with the white queen selected and its legal moves marked](docs/screenshot.jpg)
 
-### `npm start`
+## Features
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- All six pieces move by the real rules, and you can only make legal moves. A pinned piece can't move off the pin, and you can't leave your own king in check.
+- Castling (on both sides), en passant and pawn promotion (to a queen by default).
+- Check, checkmate and stalemate are detected and announced.
+- Drag a piece, or click it and then click a square. Legal squares are marked.
+- Works with mouse, touch and pen, and the board resizes to fit any screen, phones included.
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## How it's built
 
-### `npm test`
+The rules are kept apart from the UI, so they can be tested without a browser.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+| Folder | What's in it |
+| --- | --- |
+| `src/rules/` | The chess rules as plain TypeScript functions with no React. `getLegalMoves(game, square)` lists a piece's legal moves, and `tryMove(game, from, to)` returns a **new** game state (or `null` for an illegal move). The state is never changed in place. |
+| `src/components/` | The React board. It holds one `GameState` in state and calls the rules functions. It uses Pointer Events, which cover mouse, touch and pen with one set of handlers. |
 
-### `npm run build`
+To decide whether a move is legal, the rules engine plays it on a copy of the board and rejects it if that leaves the mover's king attacked. The same check drives checkmate and stalemate: if the side to move has no legal moves, the game is over.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+**Stack:** React 19, TypeScript, Vite, Vitest and React Testing Library. It deploys to GitHub Pages with GitHub Actions.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Run it locally
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+You need Node.js 20.19 or newer.
 
-### `npm run eject`
+```bash
+npm install
+npm run dev        # start the dev server at http://localhost:5173
+npm test           # run the tests in watch mode
+npm run build      # type-check and build into dist/
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+## Tests
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+There are 42 tests. The rules tests are written in chess notation (`play(game, 'e2e4', 'e7e5', ...)`), so they read like a chess book. They cover every piece, check, pins, checkmate, stalemate, castling (including "not through check"), en passant timing and promotion. The board tests drive the UI the way a player would.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+## History
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+I started this in 2022 as a learning project, when only pawns and knights could move. In 2026 I moved it from Create React App (now deprecated) to Vite, rewrote the rules as a tested, immutable rules engine, and rebuilt the board to be responsive and touch-friendly.
 
-## Learn More
+## Ideas for later
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+- Choose the promotion piece in the UI (the rules engine already supports it).
+- Undo, move history in chess notation, and draw rules (threefold repetition, fifty-move rule).
+- Keyboard controls for accessibility.
+- A simple computer opponent.
