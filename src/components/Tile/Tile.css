@@ -1,35 +1,46 @@
- .tile {
-    display:grid;
-    place-content:center;
-    width:100px;
-    height:100px
+.tile {
+  position: relative;
+  display: grid;
+  place-items: center;
 }
 
-.tile .chess-piece{
-    width:100px;
-    height:100px;
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: 80px;
+.tile.light {
+  background-color: #f0e6d8;
 }
 
-.tile .chess-piece:hover {
-    cursor:grab
+.tile.dark {
+  background-color: rgb(97, 66, 46);
 }
 
-.tile .chess-piece:active {
-    cursor:grabbing
+.tile.selected {
+  background-color: #c9a227;
 }
 
-
-
- .black-tile{
-    background-color: rgb(97, 66, 46)
+/* Legal move: a dot on an empty square, a ring around a piece that can be captured. */
+.tile.target.empty::after {
+  content: '';
+  width: 28%;
+  height: 28%;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.3);
 }
- .white-tile{
-background-color: white;
+
+.tile.target.capture {
+  box-shadow: inset 0 0 0 4px rgba(200, 40, 40, 0.8);
 }
 
-.tile img {
-width:80px
+.chess-piece {
+  width: 100%;
+  height: 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 80%;
+  cursor: grab;
+}
+
+.chess-piece.dragging {
+  position: relative;
+  z-index: 10;
+  cursor: grabbing;
+  pointer-events: none;
 }
