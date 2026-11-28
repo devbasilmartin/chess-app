@@ -1,4 +1,3 @@
-import { NumericLiteral } from "typescript"
 import { PieceType, TeamType, Piece, Position, samePosition } from "../Constants"
 
 export default class Referee {
