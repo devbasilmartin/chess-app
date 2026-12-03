@@ -1,10 +1,42 @@
-#chessboard {
-display:grid;
-grid-template-columns: repeat(8, 100px);
-grid-template-rows: repeat(8, 100px);
-    width:800px;
-    height:800px;
-    background-color:blue;
-
+.game {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
 }
 
+.game-bar {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: white;
+}
+
+.game-status {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.game-status.check,
+.game-status.checkmate {
+  color: #ff8a80;
+  font-weight: bold;
+}
+
+.game-bar button {
+  padding: 6px 14px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+/* Fits the smaller of the window's width and height, up to 800px, and stays square. */
+.chessboard {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: min(92vw, calc(100vh - 100px), 800px);
+  aspect-ratio: 1;
+  touch-action: none; /* stop the page scrolling while a piece is dragged on a phone */
+  user-select: none;
+}

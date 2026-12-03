@@ -1,4 +1,3 @@
-import React from 'react';
 import Chessboard from './components/Chessboard/Chessboard';
 import './App.css';
 
