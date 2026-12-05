@@ -4,7 +4,8 @@ import Tile from '../Tile/Tile'
 import { pieceAt, samePosition, squareName } from '../../rules/board'
 import { currentState, playMove, startRecord, type GameRecord } from '../../rules/history'
 import { getLegalMoves } from '../../rules/moves'
-import type { GameState, Position, Team } from '../../rules/types'
+import { statusText } from './statusText'
+import type { Position } from '../../rules/types'
 
 interface Drag {
   from: Position
@@ -18,20 +19,6 @@ interface Drag {
 /** A press that moves less than this many pixels is a click, not a drag. */
 const DRAG_THRESHOLD = 5
 
-const teamName = (team: Team) => (team === 'white' ? 'White' : 'Black')
-
-function statusText(game: GameState) {
-  switch (game.status) {
-    case 'checkmate':
-      return `Checkmate: ${teamName(game.turn === 'white' ? 'black' : 'white')} wins`
-    case 'stalemate':
-      return 'Stalemate: draw'
-    case 'check':
-      return `${teamName(game.turn)} to move: check!`
-    default:
-      return `${teamName(game.turn)} to move`
-  }
-}
 
 export default function Chessboard() {
   const [record, setRecord] = useState<GameRecord>(() => startRecord())
