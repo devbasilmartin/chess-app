@@ -28,7 +28,11 @@ export interface CastlingRights {
   queenSide: boolean
 }
 
-export type GameStatus = 'playing' | 'check' | 'checkmate' | 'stalemate'
+/**
+ * 'playing' and 'check' mean the game goes on. The others end it:
+ * 'checkmate' (5.1.1), 'stalemate' (5.2.1) and 'seventy-five-move' (9.6.2, 75 moves each with no pawn move or capture).
+ */
+export type GameStatus = 'playing' | 'check' | 'checkmate' | 'stalemate' | 'seventy-five-move'
 
 /** The whole game at one moment. Never mutated: every move returns a new GameState. */
 export interface GameState {

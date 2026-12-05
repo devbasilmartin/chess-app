@@ -143,8 +143,8 @@ FIDE's touch-move rules (if you touch a piece you must move it) [4.3–4.4] are 
 | Resignation, including the draw exception | Planned: #9 | |
 | Draw by agreement, after both have moved | Planned: #9 | |
 | Dead position (material cases) | Planned: #7 | |
-| 75-move rule, checkmate exception | Planned: #5 | |
-| 50-move claim, including "about to" | Planned: #5 (claim button: #9) | Counter: *resets on a pawn move*, *resets on a capture*, *counts up on piece moves* |
+| 75-move rule, checkmate exception | Done | `draws.test.ts`: *FIDE 9.6.2* section (5 tests); `statusText.test.ts` |
+| 50-move claim, including "about to" | Done in the engine (`canClaimFiftyMoveDraw`). The claim button is planned in #9 | `draws.test.ts`: *FIDE 9.3* section (6 tests); counter: *resets on a pawn move*, *resets on a capture*, *counts up on piece moves* |
 | Fivefold (automatic) and threefold (claim) repetition | Planned: #6 | |
 | Timeout, with the draw exception | Planned: #21 | |
 

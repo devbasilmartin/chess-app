@@ -40,7 +40,7 @@ npm run build      # type-check and build into dist/
 
 ## Tests
 
-There are 74 tests. Rules tests are named after their FIDE article (see [docs/RULES.md](docs/RULES.md)). Perft tests count every legal move sequence up to 4 moves deep in five standard positions and match the published totals (197,281 from the start position), which shows the move generator has no hidden bugs. The rules tests are written in chess notation (`play(game, 'e2e4', 'e7e5', ...)`), so they read like a chess book. They cover every piece, check, pins, checkmate, stalemate, castling (including "not through check"), en passant timing and promotion. The board tests drive the UI the way a player would.
+There are 90 tests. Rules tests are named after their FIDE article (see [docs/RULES.md](docs/RULES.md)). Perft tests count every legal move sequence up to 4 moves deep in five standard positions and match the published totals (197,281 from the start position), which shows the move generator has no hidden bugs. The rules tests are written in chess notation (`play(game, 'e2e4', 'e7e5', ...)`), so they read like a chess book. They cover every piece, check, pins, checkmate, stalemate, the 50- and 75-move rules, castling (including "not through check"), en passant timing and promotion. The board tests drive the UI the way a player would.
 
 ## History
 

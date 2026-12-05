@@ -175,13 +175,19 @@ export function getLegalMoves(game: GameState, from: Position): Move[] {
     .filter((move) => !isInCheck(movePieces(game, move).pieces, piece.team))
 }
 
-/** Status for the side whose turn it is. */
+/** 75 moves by each player = 150 halfmoves (FIDE 9.6.2). */
+const SEVENTY_FIVE_MOVES = 150
+
+export const isGameOver = (status: GameStatus) => status !== 'playing' && status !== 'check'
+
+/** Status for the side whose turn it is. Checkmate wins even on the move that reaches the 75-move limit. */
 export function computeStatus(game: GameState): GameStatus {
   const canMove = game.pieces
     .filter((p) => p.team === game.turn)
     .some((p) => getLegalMoves(game, p.position).length > 0)
   const inCheck = isInCheck(game.pieces, game.turn)
   if (!canMove) return inCheck ? 'checkmate' : 'stalemate'
+  if (game.halfmoveClock >= SEVENTY_FIVE_MOVES) return 'seventy-five-move'
   return inCheck ? 'check' : 'playing'
 }
 
@@ -192,7 +198,7 @@ export function applyMove(game: GameState, move: Move): GameState {
 
 /** Plays the move if it is legal and returns the new state; returns null for an illegal move or a finished game. */
 export function tryMove(game: GameState, from: Position, to: Position, promotion?: PromotionType): GameState | null {
-  if (game.status === 'checkmate' || game.status === 'stalemate') return null
+  if (isGameOver(game.status)) return null
   const legal = getLegalMoves(game, from).some((m) => samePosition(m.to, to))
   return legal ? applyMove(game, { from, to, promotion }) : null
 }
