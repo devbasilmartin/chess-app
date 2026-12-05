@@ -2,7 +2,7 @@
 
 The rules this app follows, in plain English, from the official **FIDE Laws of Chess** (the edition in force since 1 January 2023: <https://handbook.fide.com/chapter/E012023>). FIDE is the international chess federation. Article numbers in brackets point to the Laws, so any rule can be checked at the source.
 
-Each section ends with what the app does today and which tests prove it. **Planned** links to the issue that will add it. **Not applicable** means the rule is about a physical board or a tournament.
+Each section ends with what the app does today and which tests prove it. Rules tests are named after their article (e.g. `FIDE 3.8.2.2: …`), so the test output reads as a checklist. **Planned** links to the issue that will add it. **Not applicable** means the rule is about a physical board or a tournament.
 
 ---
 
@@ -29,7 +29,7 @@ Each section ends with what the app does today and which tests prove it. **Plann
 | Rule | App | Tests |
 |---|---|---|
 | 32 pieces in the standard setup | Done | `Chessboard.test.tsx`: *starts with 64 squares, 32 pieces and white to move* |
-| h1 is a light square, queens on d1/d8 | Done | **Gap, see #27:** no test checks the colours or exact squares |
+| h1 is a light square, queens on d1/d8 | Done | `Chessboard.test.tsx`: *FIDE 2.1, 2.3: has a light square at each player's right corner…* |
 
 ## 3. How the pieces move [3]
 
@@ -83,11 +83,11 @@ Each section ends with what the app does today and which tests prove it. **Plann
 | Promotion: required, any of four pieces | Done (engine). The board always picks a queen; the picker is planned in #8 | *turns a pawn into a queen by default*, *accepts another piece when chosen*; perft positions 4 and 5 |
 | Castling both sides, rook moves too | Done | *is offered on both sides…*, *moves the rook too…* (×2), *works from a real opening* |
 | Castling lost after king or rook moves | Done | *is lost for good once the king has moved*, *is lost on one side once that rook has moved* |
-| Castling lost when the rook is captured | Done | **Gap, see #27:** no direct test (perft Kiwipete covers it indirectly) |
+| Castling lost when the rook is captured | Done | *is lost on one side once that rook is captured* |
 | Castling blocked by a piece, through check, while in check | Done | *is not allowed through an attacked square*, *…while in check*, *…when a piece is in the way* |
-| Castling into check; b-file square may be attacked | Done | **Gap, see #27:** no direct test (perft covers it indirectly) |
+| Castling into check; b-file square may be attacked | Done | *is not allowed into an attacked square*, *is allowed on the queen side when only b1… is attacked* |
 | A pinned piece can't move off the pin | Done | *does not let a pinned piece move off the pin* |
-| A pinned piece still gives check | Done | **Gap, see #27:** no direct test |
+| A pinned piece still gives check | Done | *counts a pinned piece as still attacking, so it gives check and guards squares* |
 | Must get out of check | Done | *only allows moves that get out of check*, *cannot step onto an attacked square* |
 | Whole move generator matches published counts | Done | `perft.test.ts` (17 tests) |
 
