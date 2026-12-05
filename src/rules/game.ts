@@ -10,6 +10,8 @@ export function createGame(pieces: Piece[], options: Partial<Omit<GameState, 'pi
     turn: 'white',
     castling: { white: { kingSide: false, queenSide: false }, black: { kingSide: false, queenSide: false } },
     enPassantTarget: null,
+    halfmoveClock: 0,
+    fullmoveNumber: 1,
     status: 'playing',
     ...options,
   }

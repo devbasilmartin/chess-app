@@ -2,8 +2,8 @@ import { useRef, useState } from 'react'
 import './Chessboard.css'
 import Tile from '../Tile/Tile'
 import { pieceAt, samePosition, squareName } from '../../rules/board'
-import { createInitialGame } from '../../rules/game'
-import { getLegalMoves, tryMove } from '../../rules/moves'
+import { currentState, playMove, startRecord, type GameRecord } from '../../rules/history'
+import { getLegalMoves } from '../../rules/moves'
 import type { GameState, Position, Team } from '../../rules/types'
 
 interface Drag {
@@ -34,7 +34,8 @@ function statusText(game: GameState) {
 }
 
 export default function Chessboard() {
-  const [game, setGame] = useState<GameState>(createInitialGame)
+  const [record, setRecord] = useState<GameRecord>(() => startRecord())
+  const game = currentState(record)
   const [selected, setSelected] = useState<Position | null>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
   const boardRef = useRef<HTMLDivElement>(null)
@@ -51,9 +52,9 @@ export default function Chessboard() {
   }
 
   function attemptMove(from: Position, to: Position) {
-    const next = tryMove(game, from, to)
+    const next = playMove(record, from, to)
     if (next) {
-      setGame(next)
+      setRecord(next)
       setSelected(null)
     }
     return next !== null
@@ -90,7 +91,7 @@ export default function Chessboard() {
   }
 
   function newGame() {
-    setGame(createInitialGame())
+    setRecord(startRecord())
     setSelected(null)
     setDrag(null)
   }

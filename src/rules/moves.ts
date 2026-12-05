@@ -154,11 +154,14 @@ function movePieces(game: GameState, move: Move): GameState {
   }
 
   const movedTwo = mover.type === 'pawn' && Math.abs(to.y - from.y) === 2
+  const isCapture = pieceAt(game.pieces, capturedAt)?.team === opponent(team)
   return {
     pieces,
     turn: opponent(team),
     castling,
     enPassantTarget: movedTwo ? { x: from.x, y: (from.y + to.y) / 2 } : null,
+    halfmoveClock: mover.type === 'pawn' || isCapture ? 0 : game.halfmoveClock + 1,
+    fullmoveNumber: team === 'black' ? game.fullmoveNumber + 1 : game.fullmoveNumber,
     status: game.status,
   }
 }
