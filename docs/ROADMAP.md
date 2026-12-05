@@ -2,6 +2,8 @@
 
 What the app needs to play a complete game of chess, then what makes it nice to play.
 
+The rules themselves, with FIDE article numbers, are in [RULES.md](RULES.md).
+
 ## Where it stands (December 2026)
 
 Works today: every piece's moves, turns, check, checkmate, stalemate, castling, en passant,
