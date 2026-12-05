@@ -62,7 +62,7 @@ const cases: [name: string, fen: string, counts: number[]][] = [
   ['position 5 (promotion with check)', 'rnbq1k1r/pp1Pbppp/2p5/8/2B5/8/PPP1NnPP/RNBQK2R w KQ -', [44, 1486, 62379]],
 ]
 
-describe('perft: legal move counts match published results', () => {
+describe('FIDE 3.1–3.10, perft: legal move counts match published results', () => {
   for (const [name, fen, counts] of cases) {
     counts.forEach((expected, i) => {
       it(`${name}, depth ${i + 1}: ${expected}`, () => {

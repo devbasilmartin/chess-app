@@ -18,6 +18,17 @@ describe('Chessboard', () => {
     expect(screen.getByRole('status')).toHaveTextContent('White to move')
   })
 
+  it('FIDE 2.1, 2.3: has a light square at each player’s right corner, and each queen on her own colour', () => {
+    render(<Chessboard />)
+    expect(screen.getByLabelText('h1')).toHaveClass('light')
+    expect(screen.getByLabelText('a8')).toHaveClass('light')
+    expect(screen.getByLabelText('a1')).toHaveClass('dark')
+    expect(screen.getByLabelText('d1')).toHaveClass('light')
+    expect(pieceOn('d1')).toHaveAccessibleName('white queen')
+    expect(screen.getByLabelText('d8')).toHaveClass('dark')
+    expect(pieceOn('d8')).toHaveAccessibleName('black queen')
+  })
+
   it('moves a piece by clicking it and then a legal square', () => {
     render(<Chessboard />)
     clickSquare('e2')

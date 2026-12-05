@@ -50,7 +50,7 @@ describe('game record', () => {
   })
 })
 
-describe('halfmove clock (moves since the last pawn move or capture)', () => {
+describe('FIDE 9.3: halfmove clock (moves since the last pawn move or capture)', () => {
   const kingsAndKnights = () =>
     startRecord(
       createGame([P('king', 'white', 'e1'), P('knight', 'white', 'b1'), P('king', 'black', 'e8'), P('knight', 'black', 'b8')]),
