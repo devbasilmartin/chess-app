@@ -37,6 +37,10 @@ export interface GameState {
   castling: Record<Team, CastlingRights>
   /** The square a pawn skipped over on the last move, if it moved two squares. */
   enPassantTarget: Position | null
+  /** Moves since the last pawn move or capture, used by the fifty-move rule. */
+  halfmoveClock: number
+  /** Starts at 1 and goes up after each Black move, as in chess notation and FEN. */
+  fullmoveNumber: number
   /** Status of the side whose turn it is. */
   status: GameStatus
 }
