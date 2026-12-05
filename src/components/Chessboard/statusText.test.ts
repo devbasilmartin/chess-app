@@ -29,4 +29,8 @@ describe('statusText', () => {
   it('FIDE 9.6.2: announces a draw by the 75-move rule', () => {
     expect(statusText(withStatus('seventy-five-move'))).toBe('Draw by the 75-move rule')
   })
+
+  it('FIDE 9.6.1: announces a draw by fivefold repetition', () => {
+    expect(statusText(withStatus('fivefold-repetition'))).toBe('Draw by fivefold repetition')
+  })
 })

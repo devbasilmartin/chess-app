@@ -12,6 +12,8 @@ export function statusText(game: GameState): string {
       return 'Stalemate: draw'
     case 'seventy-five-move':
       return 'Draw by the 75-move rule'
+    case 'fivefold-repetition':
+      return 'Draw by fivefold repetition'
     case 'check':
       return `${teamName(game.turn)} to move: check!`
     case 'playing':
