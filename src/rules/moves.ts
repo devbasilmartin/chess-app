@@ -1,4 +1,5 @@
 import { inBounds, opponent, pieceAt, samePosition } from './board'
+import { isDeadPosition } from './material'
 import type { GameState, GameStatus, Move, Piece, Position, PromotionType, Team } from './types'
 
 type Direction = readonly [number, number]
@@ -187,6 +188,7 @@ export function computeStatus(game: GameState): GameStatus {
     .some((p) => getLegalMoves(game, p.position).length > 0)
   const inCheck = isInCheck(game.pieces, game.turn)
   if (!canMove) return inCheck ? 'checkmate' : 'stalemate'
+  if (isDeadPosition(game.pieces)) return 'dead-position'
   if (game.halfmoveClock >= SEVENTY_FIVE_MOVES) return 'seventy-five-move'
   return inCheck ? 'check' : 'playing'
 }

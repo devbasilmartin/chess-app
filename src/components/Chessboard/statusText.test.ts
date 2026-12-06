@@ -33,4 +33,8 @@ describe('statusText', () => {
   it('FIDE 9.6.1: announces a draw by fivefold repetition', () => {
     expect(statusText(withStatus('fivefold-repetition'))).toBe('Draw by fivefold repetition')
   })
+
+  it('FIDE 5.2.2: announces a draw when neither side can checkmate', () => {
+    expect(statusText(withStatus('dead-position'))).toBe('Draw: neither side can checkmate')
+  })
 })
