@@ -62,7 +62,7 @@ describe('Chessboard', () => {
       clickSquare(from)
       clickSquare(to)
     }
-    expect(screen.getByRole('status')).toHaveTextContent('Checkmate: Black wins')
+    expect(screen.getByRole('status')).toHaveTextContent('Checkmate: Black wins, 0–1')
 
     fireEvent.click(screen.getByRole('button', { name: 'New game' }))
     expect(screen.getByRole('status')).toHaveTextContent('White to move')
@@ -124,7 +124,7 @@ describe('FIDE 5.1.2: resigning', () => {
   it('shows who resigned and hides the game buttons', () => {
     render(<Chessboard />)
     click('Resign')
-    expect(screen.getByRole('status')).toHaveTextContent('White resigns: Black wins')
+    expect(screen.getByRole('status')).toHaveTextContent('White resigns: Black wins, 0–1')
     expect(screen.queryByRole('button', { name: 'Resign' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Offer draw' })).toBeNull()
     clickSquare('e2')
@@ -148,7 +148,7 @@ describe('FIDE 5.2.3: draw by agreement', () => {
     expect(screen.getByText('White offers a draw')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Offer draw' })).toBeNull()
     click('Accept')
-    expect(screen.getByRole('status')).toHaveTextContent('Draw agreed')
+    expect(screen.getByRole('status')).toHaveTextContent('Draw agreed, ½–½')
     expect(screen.queryByRole('button', { name: 'Accept' })).toBeNull()
   })
 
@@ -179,7 +179,47 @@ describe('FIDE 9.2: claiming a draw', () => {
     expect(screen.queryByRole('button', { name: 'Claim draw' })).toBeNull()
     shuffleOnce()
     click('Claim draw')
-    expect(screen.getByRole('status')).toHaveTextContent('Draw claimed: threefold repetition')
+    expect(screen.getByRole('status')).toHaveTextContent('Draw claimed: threefold repetition, ½–½')
     expect(screen.queryByRole('button', { name: 'Claim draw' })).toBeNull()
+  })
+})
+
+const FOOLS_MATE = [['f2', 'f3'], ['e7', 'e5'], ['g2', 'g4'], ['d8', 'h4']]
+const markedSquares = () =>
+  screen.getAllByRole('gridcell').filter((c) => c.classList.contains('selected') || c.classList.contains('target'))
+
+describe('FIDE 5.1.1 and 5.1.2: the board locks when the game ends', () => {
+  it('after checkmate, pressing a piece selects nothing and the result is shown', () => {
+    render(<Chessboard />)
+    for (const [from, to] of FOOLS_MATE) {
+      clickSquare(from)
+      clickSquare(to)
+    }
+    expect(screen.getByRole('status')).toHaveTextContent('Checkmate: Black wins, 0–1')
+    expect(screen.getByRole('grid', { name: 'Chessboard' })).toHaveClass('locked')
+
+    clickSquare('e2')
+    expect(markedSquares()).toHaveLength(0)
+    clickSquare('e4')
+    expect(pieceOn('e4')).toBeNull()
+    expect(pieceOn('e2')).toHaveAccessibleName('white pawn')
+  })
+
+  it('after resigning, the board is locked the same way', () => {
+    render(<Chessboard />)
+    click('Resign')
+    expect(screen.getByRole('grid', { name: 'Chessboard' })).toHaveClass('locked')
+    clickSquare('g1')
+    expect(markedSquares()).toHaveLength(0)
+  })
+
+  it('a new game unlocks the board', () => {
+    render(<Chessboard />)
+    click('Resign')
+    click('New game')
+    expect(screen.getByRole('grid', { name: 'Chessboard' })).not.toHaveClass('locked')
+    clickSquare('g1')
+    expect(markedSquares().length).toBeGreaterThan(0)
+    expect(screen.getByLabelText('g1')).toHaveClass('selected')
   })
 })

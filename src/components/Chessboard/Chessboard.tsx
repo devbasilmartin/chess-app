@@ -101,6 +101,8 @@ export default function Chessboard({ start }: ChessboardProps = {}) {
   }
 
   function handlePointerDown(e: React.PointerEvent, square: Position) {
+    // FIDE 5.1: once the game is over the board is read-only.
+    if (finished) return
     if (pending) {
       cancelPromotion()
       return
@@ -210,7 +212,7 @@ export default function Chessboard({ start }: ChessboardProps = {}) {
         </button>
       </div>
       <div
-        className="chessboard"
+        className={finished ? 'chessboard locked' : 'chessboard'}
         role="grid"
         aria-label="Chessboard"
         ref={boardRef}

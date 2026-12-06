@@ -1,6 +1,34 @@
 import { canClaimFiftyMoveDraw, canClaimThreefoldRepetition } from './draws'
+import { opponent } from './board'
 import { currentState, isFinished, type GameRecord, type Outcome } from './history'
 import type { Team } from './types'
+
+/** The result in PGN notation: white's score, then black's. */
+export type GameResult = '1-0' | '0-1' | '1/2-1/2'
+
+const winnerResult = (winner: Team): GameResult => (winner === 'white' ? '1-0' : '0-1')
+
+/**
+ * FIDE 5.1 and 5.2: the score of a finished game, or null while it is still on.
+ * Checkmate and resignation are wins; every other ending is a draw.
+ */
+export function gameResult(record: GameRecord): GameResult | null {
+  const { outcome } = record
+  if (outcome) return outcome.kind === 'resigned' ? winnerResult(opponent(outcome.loser)) : '1/2-1/2'
+  const game = currentState(record)
+  switch (game.status) {
+    case 'checkmate':
+      return winnerResult(opponent(game.turn))
+    case 'stalemate':
+    case 'seventy-five-move':
+    case 'fivefold-repetition':
+    case 'dead-position':
+      return '1/2-1/2'
+    case 'playing':
+    case 'check':
+      return null
+  }
+}
 
 const finish = (record: GameRecord, outcome: Outcome): GameRecord | null =>
   isFinished(record) ? null : { ...record, outcome }

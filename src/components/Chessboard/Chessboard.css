@@ -42,6 +42,12 @@
   user-select: none;
 }
 
+/* The game is over: nothing on the board can be picked up. */
+.chessboard.locked,
+.chessboard.locked * {
+  cursor: default;
+}
+
 /* Promotion picker: floats centred over the board (the .game grid is positioned for this). */
 .game {
   position: relative;
