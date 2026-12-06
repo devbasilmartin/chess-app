@@ -1,5 +1,8 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import Chessboard from './Chessboard'
+import { parseSquare } from '../../rules/board'
+import { createGame } from '../../rules/game'
+import type { Piece, PieceType, Team } from '../../rules/types'
 
 // A press and release without moving counts as a click: select a piece, then a target square.
 function clickSquare(name: string) {
@@ -64,5 +67,47 @@ describe('Chessboard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'New game' }))
     expect(screen.getByRole('status')).toHaveTextContent('White to move')
     expect(pieceOn('d8')).toHaveAccessibleName('black queen')
+  })
+})
+
+const P = (type: PieceType, team: Team, at: string): Piece => ({ type, team, position: parseSquare(at) })
+const promotionStart = () =>
+  createGame([P('king', 'white', 'e1'), P('pawn', 'white', 'a7'), P('king', 'black', 'h8'), P('pawn', 'black', 'b5')])
+
+describe('FIDE 3.7.3.3: promotion picker', () => {
+  it('opens the picker on a7-a8, then promotes to the chosen piece', () => {
+    render(<Chessboard start={promotionStart()} />)
+    clickSquare('a7')
+    clickSquare('a8')
+    const dialog = screen.getByRole('dialog', { name: 'Choose promotion piece' })
+    expect(within(dialog).getAllByRole('button').map((b) => b.textContent)).toEqual(['Queen', 'Rook', 'Bishop', 'Knight'])
+    expect(pieceOn('a7')).toHaveAccessibleName('white pawn')
+    expect(pieceOn('a8')).toBeNull()
+
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Knight' }))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(pieceOn('a8')).toHaveAccessibleName('white knight')
+    expect(pieceOn('a7')).toBeNull()
+    expect(screen.getByRole('status')).toHaveTextContent('Black to move')
+  })
+
+  it('Escape cancels the picker and leaves the board unchanged', () => {
+    render(<Chessboard start={promotionStart()} />)
+    clickSquare('a7')
+    clickSquare('a8')
+    // Escape works even after focus has left the picker.
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(pieceOn('a7')).toHaveAccessibleName('white pawn')
+    expect(pieceOn('a8')).toBeNull()
+    expect(screen.getByRole('status')).toHaveTextContent('White to move')
+  })
+
+  it('does not open the picker for a normal move', () => {
+    render(<Chessboard start={promotionStart()} />)
+    clickSquare('e1')
+    clickSquare('e2')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(pieceOn('e2')).toHaveAccessibleName('white king')
   })
 })

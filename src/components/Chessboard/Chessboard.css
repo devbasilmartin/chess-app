@@ -40,3 +40,39 @@
   touch-action: none; /* stop the page scrolling while a piece is dragged on a phone */
   user-select: none;
 }
+
+/* Promotion picker: floats centred over the board (the .game grid is positioned for this). */
+.game {
+  position: relative;
+}
+
+.promotion-picker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 8px;
+  padding: 12px;
+  background: rgba(30, 30, 30, 0.95);
+  border: 2px solid white;
+  border-radius: 8px;
+  z-index: 20;
+}
+
+.promotion-picker button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.promotion-piece {
+  width: 56px;
+  height: 56px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}

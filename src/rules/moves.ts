@@ -12,7 +12,7 @@ const ALL_DIRECTIONS = [...STRAIGHT, ...DIAGONAL]
 const forward = (team: Team) => (team === 'white' ? 1 : -1)
 const homeRank = (team: Team) => (team === 'white' ? 0 : 7)
 const pawnStartRank = (team: Team) => (team === 'white' ? 1 : 6)
-const lastRank = (team: Team) => (team === 'white' ? 7 : 0)
+export const lastRank = (team: Team) => (team === 'white' ? 7 : 0)
 
 const offset = (p: Position, [dx, dy]: Direction): Position => ({ x: p.x + dx, y: p.y + dy })
 

@@ -1,11 +1,11 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './Chessboard.css'
 import Tile from '../Tile/Tile'
 import { pieceAt, samePosition, squareName } from '../../rules/board'
 import { currentState, playMove, startRecord, type GameRecord } from '../../rules/history'
-import { getLegalMoves } from '../../rules/moves'
+import { getLegalMoves, lastRank } from '../../rules/moves'
 import { statusText } from './statusText'
-import type { Position } from '../../rules/types'
+import type { GameState, Position, PromotionType } from '../../rules/types'
 
 interface Drag {
   from: Position
@@ -16,12 +16,26 @@ interface Drag {
   dy: number
 }
 
+export interface ChessboardProps {
+  /** Position to start from. "New game" always resets to the normal start position. */
+  start?: GameState
+}
+
+const PROMOTION_CHOICES: { type: PromotionType; label: string }[] = [
+  { type: 'queen', label: 'Queen' },
+  { type: 'rook', label: 'Rook' },
+  { type: 'bishop', label: 'Bishop' },
+  { type: 'knight', label: 'Knight' },
+]
+
 /** A press that moves less than this many pixels is a click, not a drag. */
 const DRAG_THRESHOLD = 5
 
 
-export default function Chessboard() {
-  const [record, setRecord] = useState<GameRecord>(() => startRecord())
+export default function Chessboard({ start }: ChessboardProps = {}) {
+  const [record, setRecord] = useState<GameRecord>(() => startRecord(start))
+  const [pending, setPending] = useState<{ from: Position; to: Position } | null>(null)
+  const queenRef = useRef<HTMLButtonElement>(null)
   const game = currentState(record)
   const [selected, setSelected] = useState<Position | null>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
@@ -38,7 +52,37 @@ export default function Chessboard() {
     return x >= 0 && x < 8 && y >= 0 && y < 8 ? { x, y } : null
   }
 
+  useEffect(() => {
+    if (!pending) return
+    queenRef.current?.focus()
+    // Escape cancels wherever focus is, not only inside the picker.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') cancelPromotion()
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [pending])
+
+  function cancelPromotion() {
+    setPending(null)
+    setSelected(null)
+  }
+
+  function choosePromotion(promotion: PromotionType) {
+    if (!pending) return
+    const next = playMove(record, pending.from, pending.to, promotion)
+    if (next) setRecord(next)
+    setPending(null)
+    setSelected(null)
+  }
+
   function attemptMove(from: Position, to: Position) {
+    const mover = pieceAt(game.pieces, from)
+    const legal = getLegalMoves(game, from).some((m) => samePosition(m.to, to))
+    if (legal && mover?.type === 'pawn' && to.y === lastRank(mover.team)) {
+      setPending({ from, to })
+      return true
+    }
     const next = playMove(record, from, to)
     if (next) {
       setRecord(next)
@@ -48,6 +92,10 @@ export default function Chessboard() {
   }
 
   function handlePointerDown(e: React.PointerEvent, square: Position) {
+    if (pending) {
+      cancelPromotion()
+      return
+    }
     if (selected && attemptMove(selected, square)) return
 
     const piece = pieceAt(game.pieces, square)
@@ -79,6 +127,7 @@ export default function Chessboard() {
 
   function newGame() {
     setRecord(startRecord())
+    setPending(null)
     setSelected(null)
     setDrag(null)
   }
@@ -124,6 +173,29 @@ export default function Chessboard() {
       >
         {tiles}
       </div>
+      {pending && (
+        <div
+          role="dialog"
+          aria-label="Choose promotion piece"
+          className="promotion-picker"
+        >
+          {PROMOTION_CHOICES.map(({ type, label }) => (
+            <button
+              key={type}
+              type="button"
+              ref={type === 'queen' ? queenRef : undefined}
+              onClick={() => choosePromotion(type)}
+            >
+              <span
+                aria-hidden="true"
+                className="promotion-piece"
+                style={{ backgroundImage: `url(assets/images/${type}_${game.turn === 'white' ? 'w' : 'b'}.png)` }}
+              />
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
