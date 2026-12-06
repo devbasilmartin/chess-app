@@ -42,6 +42,20 @@
   user-select: none;
 }
 
+/* Move list: our own numbers are printed, so the browser's list markers are switched off. */
+.move-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  width: min(92vw, calc(100vh - 100px), 800px); /* same width as the board */
+  max-height: 8rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: white;
+}
+
 /* The game is over: nothing on the board can be picked up. */
 .chessboard.locked,
 .chessboard.locked * {

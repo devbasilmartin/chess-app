@@ -5,6 +5,7 @@ import { pieceAt, samePosition, squareName } from '../../rules/board'
 import { currentState, isFinished, playMove, startRecord, type GameRecord } from '../../rules/history'
 import { agreeDraw, claimDraw, resign } from '../../rules/outcome'
 import { getLegalMoves, lastRank } from '../../rules/moves'
+import { numberedMoves } from '../../rules/san'
 import { statusText } from './statusText'
 import type { GameState, Position, PromotionType, Team } from '../../rules/types'
 
@@ -44,6 +45,15 @@ export default function Chessboard({ start }: ChessboardProps = {}) {
   const [selected, setSelected] = useState<Position | null>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
   const boardRef = useRef<HTMLDivElement>(null)
+
+  const notation = numberedMoves(record)
+  const moveListRef = useRef<HTMLOListElement>(null)
+
+  // Keep the newest move in view when the list is long enough to scroll.
+  useEffect(() => {
+    const list = moveListRef.current
+    if (list) list.scrollTop = list.scrollHeight
+  }, [record.moves.length])
 
   const targets = selected ? getLegalMoves(game, selected).map((m) => m.to) : []
 
@@ -222,6 +232,13 @@ export default function Chessboard({ start }: ChessboardProps = {}) {
       >
         {tiles}
       </div>
+      {notation.length > 0 && (
+        <ol className="move-list" aria-label="Moves" ref={moveListRef}>
+          {notation.map((row, i) => (
+            <li key={i}>{row}</li>
+          ))}
+        </ol>
+      )}
       {pending && (
         <div
           role="dialog"

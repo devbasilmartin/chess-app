@@ -159,6 +159,14 @@ The move list (#11) and PGN files (#20) use standard algebraic notation:
   - If they're on the same file, add the rank instead (R1e2).
 - **Check** adds +. **Checkmate** adds #.
 - **Castling:** FIDE writes 0-0 and 0-0-0 (zeros) and promotion as e8Q. PGN files, the standard computer format, write O-O / O-O-O (capital letters) and e8=Q. The app follows PGN so its files load in other chess software.
+- En passant is written as a normal pawn capture (exd6), without "e.p.".
+
+| Rule | App | Tests |
+|---|---|---|
+| Piece letters, captures, pawn captures, en passant | Done (`toSan`) | `san.test.ts`: *FIDE Appendix C* section |
+| Adding the file, the rank or both; a pinned piece doesn't count | Done | `san.test.ts`: *C.4 disambiguation* (4 tests) |
+| Castling, promotion, check and checkmate | Done | `san.test.ts`: *C.2 castling*, *C.4 promotion*, *C.4 check*, *C.4 checkmate* |
+| Numbered move list on the board | Done (`numberedMoves`) | `san.test.ts`: *numberedMoves* (2 tests); `Chessboard.test.tsx` |
 
 ## 7. Not covered on purpose
 

@@ -223,3 +223,19 @@ describe('FIDE 5.1.1 and 5.1.2: the board locks when the game ends', () => {
     expect(screen.getByLabelText('g1')).toHaveClass('selected')
   })
 })
+
+describe('move list', () => {
+  it('is absent at the start and lists moves as they are played', () => {
+    render(<Chessboard />)
+    expect(screen.queryByRole('list', { name: 'Moves' })).toBeNull()
+    for (const [from, to] of [['e2', 'e4'], ['e7', 'e5']]) {
+      clickSquare(from)
+      clickSquare(to)
+    }
+    const list = screen.getByRole('list', { name: 'Moves' })
+    expect(within(list).getAllByRole('listitem')).toHaveLength(1)
+    expect(list).toHaveTextContent('1.')
+    expect(list).toHaveTextContent('e4')
+    expect(list).toHaveTextContent('e5')
+  })
+})
