@@ -80,7 +80,7 @@ Each section ends with what the app does today and which tests prove it. Rules t
 | Pawn one/two squares, blocked, direction | Done | `rules.test.ts` section *pawn* |
 | En passant, next move only | Done | *captures a pawn that just moved two squares past*, *is only allowed on the very next move* |
 | En passant that would expose your king | Done | perft position 3 |
-| Promotion: required, any of four pieces | Done (engine). The board always picks a queen; the picker is planned in #8 | *turns a pawn into a queen by default*, *accepts another piece when chosen*; perft positions 4 and 5 |
+| Promotion: required, any of four pieces | Done. The board shows a picker (queen, rook, bishop, knight); Escape cancels | *turns a pawn into a queen by default*, *accepts another piece when chosen*; perft positions 4 and 5; `Chessboard.test.tsx` (3 picker tests) |
 | Castling both sides, rook moves too | Done | *is offered on both sides…*, *moves the rook too…* (×2), *works from a real opening* |
 | Castling lost after king or rook moves | Done | *is lost for good once the king has moved*, *is lost on one side once that rook has moved* |
 | Castling lost when the rook is captured | Done | *is lost on one side once that rook is captured* |
