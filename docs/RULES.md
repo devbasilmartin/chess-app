@@ -140,12 +140,12 @@ FIDE's touch-move rules (if you touch a piece you must move it) [4.3–4.4] are 
 |---|---|---|
 | Checkmate | Done | *detects checkmate and stops further moves*; `Chessboard.test.tsx` *announces checkmate…* |
 | Stalemate | Done | *detects stalemate* |
-| Resignation, including the draw exception | Planned: #9 | |
-| Draw by agreement, after both have moved | Planned: #9 | |
+| Resignation, including the draw exception | Done (`resign`), Resign button for the side to move. Not yet: the draw exception (a resignation against a bare king should be a draw) | `outcome.test.ts`: *FIDE 5.1.2* section; `Chessboard.test.tsx` |
+| Draw by agreement, after both have moved | Done (`agreeDraw`), Offer draw then Accept or Decline; a move lapses the offer. Not yet: blocking an offer before both sides have moved | `outcome.test.ts`: *FIDE 5.2.3* section; `Chessboard.test.tsx` |
 | Dead position (material cases) | Done (`isDeadPosition`) | `material.test.ts` (11 tests); `statusText.test.ts` |
 | 75-move rule, checkmate exception | Done | `draws.test.ts`: *FIDE 9.6.2* section (5 tests); `statusText.test.ts` |
-| 50-move claim, including "about to" | Done in the engine (`canClaimFiftyMoveDraw`). The claim button is planned in #9 | `draws.test.ts`: *FIDE 9.3* section (6 tests); counter: *resets on a pawn move*, *resets on a capture*, *counts up on piece moves* |
-| Fivefold (automatic) and threefold (claim) repetition, "same position" per 9.2.3 | Done in the engine (`positionKey`, `canClaimThreefoldRepetition`). The claim button is planned in #9 | `repetition.test.ts` (9 tests); `statusText.test.ts` |
+| 50-move claim, including "about to" | Done (`canClaimFiftyMoveDraw`, `claimDraw`). Claim draw appears when it is allowed; claiming with the move you're about to play isn't in the UI yet | `draws.test.ts`: *FIDE 9.3* section (6 tests); counter: *resets on a pawn move*, *resets on a capture*, *counts up on piece moves* |
+| Fivefold (automatic) and threefold (claim) repetition, "same position" per 9.2.3 | Done (`positionKey`, `canClaimThreefoldRepetition`, `claimDraw`). Claim draw appears when it is allowed | `repetition.test.ts` (9 tests); `outcome.test.ts`: *FIDE 9.2 and 9.3* section; `statusText.test.ts`; `Chessboard.test.tsx` |
 | Timeout, with the draw exception | Planned: #21 | |
 
 ## 6. Writing moves down [Appendix C]

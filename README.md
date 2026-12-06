@@ -11,6 +11,7 @@ A two-player chess game in the browser, built with React and TypeScript. It know
 - All six pieces move by the real rules, and you can only make legal moves. A pinned piece can't move off the pin, and you can't leave your own king in check.
 - Castling (on both sides), en passant and pawn promotion, with a picker for queen, rook, bishop or knight (Escape cancels).
 - Check, checkmate and stalemate are detected and announced.
+- Resign, offer a draw (the other side accepts or declines), or claim a draw when threefold repetition or the fifty-move rule allows it.
 - Drag a piece, or click it and then click a square. Legal squares are marked.
 - Works with mouse, touch and pen, and the board resizes to fit any screen, phones included.
 
@@ -40,7 +41,7 @@ npm run build      # type-check and build into dist/
 
 ## Tests
 
-There are 115 tests. Rules tests are named after their FIDE article (see [docs/RULES.md](docs/RULES.md)). Perft tests count every legal move sequence up to 4 moves deep in five standard positions and match the published totals (197,281 from the start position), which shows the move generator has no hidden bugs. The rules tests are written in chess notation (`play(game, 'e2e4', 'e7e5', ...)`), so they read like a chess book. They cover every piece, check, pins, checkmate, stalemate, the 50- and 75-move rules, threefold and fivefold repetition, dead positions (not enough material to checkmate), castling (including "not through check"), en passant timing and promotion. The board tests drive the UI the way a player would.
+There are 134 tests. Rules tests are named after their FIDE article (see [docs/RULES.md](docs/RULES.md)). Perft tests count every legal move sequence up to 4 moves deep in five standard positions and match the published totals (197,281 from the start position), which shows the move generator has no hidden bugs. The rules tests are written in chess notation (`play(game, 'e2e4', 'e7e5', ...)`), so they read like a chess book. They cover every piece, check, pins, checkmate, stalemate, the 50- and 75-move rules, threefold and fivefold repetition, dead positions (not enough material to checkmate), castling (including "not through check"), en passant timing and promotion. The board tests drive the UI the way a player would.
 
 ## History
 
@@ -48,6 +49,6 @@ I started this in 2022 as a learning project, when only pawns and knights could 
 
 ## Ideas for later
 
-- Undo, move history in chess notation, and draw rules (threefold repetition, fifty-move rule).
+- Undo and move history in chess notation.
 - Keyboard controls for accessibility.
 - A simple computer opponent.
