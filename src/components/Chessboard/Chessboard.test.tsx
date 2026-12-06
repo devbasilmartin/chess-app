@@ -111,3 +111,75 @@ describe('FIDE 3.7.3.3: promotion picker', () => {
     expect(pieceOn('e2')).toHaveAccessibleName('white king')
   })
 })
+
+const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+const shuffleOnce = () => {
+  for (const [from, to] of [['g1', 'f3'], ['g8', 'f6'], ['f3', 'g1'], ['f6', 'g8']]) {
+    clickSquare(from)
+    clickSquare(to)
+  }
+}
+
+describe('FIDE 5.1.2: resigning', () => {
+  it('shows who resigned and hides the game buttons', () => {
+    render(<Chessboard />)
+    click('Resign')
+    expect(screen.getByRole('status')).toHaveTextContent('White resigns: Black wins')
+    expect(screen.queryByRole('button', { name: 'Resign' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Offer draw' })).toBeNull()
+    clickSquare('e2')
+    clickSquare('e4')
+    expect(pieceOn('e4')).toBeNull()
+  })
+
+  it('does not open the promotion picker once the game is finished', () => {
+    render(<Chessboard start={promotionStart()} />)
+    click('Resign')
+    clickSquare('a7')
+    clickSquare('a8')
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+})
+
+describe('FIDE 5.2.3: draw by agreement', () => {
+  it('ends the game when the offer is accepted', () => {
+    render(<Chessboard />)
+    click('Offer draw')
+    expect(screen.getByText('White offers a draw')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Offer draw' })).toBeNull()
+    click('Accept')
+    expect(screen.getByRole('status')).toHaveTextContent('Draw agreed')
+    expect(screen.queryByRole('button', { name: 'Accept' })).toBeNull()
+  })
+
+  it('keeps playing when the offer is declined', () => {
+    render(<Chessboard />)
+    click('Offer draw')
+    click('Decline')
+    expect(screen.getByRole('status')).toHaveTextContent('White to move')
+    expect(screen.getByRole('button', { name: 'Offer draw' })).toBeInTheDocument()
+    expect(screen.queryByText('White offers a draw')).toBeNull()
+  })
+
+  it('lets the offer lapse when a move is made', () => {
+    render(<Chessboard />)
+    click('Offer draw')
+    clickSquare('e2')
+    clickSquare('e4')
+    expect(screen.queryByText('White offers a draw')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Offer draw' })).toBeInTheDocument()
+  })
+})
+
+describe('FIDE 9.2: claiming a draw', () => {
+  it('offers Claim draw only once the position has appeared three times', () => {
+    render(<Chessboard />)
+    expect(screen.queryByRole('button', { name: 'Claim draw' })).toBeNull()
+    shuffleOnce()
+    expect(screen.queryByRole('button', { name: 'Claim draw' })).toBeNull()
+    shuffleOnce()
+    click('Claim draw')
+    expect(screen.getByRole('status')).toHaveTextContent('Draw claimed: threefold repetition')
+    expect(screen.queryByRole('button', { name: 'Claim draw' })).toBeNull()
+  })
+})

@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import './Chessboard.css'
 import Tile from '../Tile/Tile'
 import { pieceAt, samePosition, squareName } from '../../rules/board'
-import { currentState, playMove, startRecord, type GameRecord } from '../../rules/history'
+import { currentState, isFinished, playMove, startRecord, type GameRecord } from '../../rules/history'
+import { agreeDraw, claimDraw, resign } from '../../rules/outcome'
 import { getLegalMoves, lastRank } from '../../rules/moves'
 import { statusText } from './statusText'
-import type { GameState, Position, PromotionType } from '../../rules/types'
+import type { GameState, Position, PromotionType, Team } from '../../rules/types'
 
 interface Drag {
   from: Position
@@ -36,7 +37,10 @@ export default function Chessboard({ start }: ChessboardProps = {}) {
   const [record, setRecord] = useState<GameRecord>(() => startRecord(start))
   const [pending, setPending] = useState<{ from: Position; to: Position } | null>(null)
   const queenRef = useRef<HTMLButtonElement>(null)
+  const [offer, setOffer] = useState<Team | null>(null)
   const game = currentState(record)
+  const finished = isFinished(record)
+  const claimable = claimDraw(record) !== null
   const [selected, setSelected] = useState<Position | null>(null)
   const [drag, setDrag] = useState<Drag | null>(null)
   const boardRef = useRef<HTMLDivElement>(null)
@@ -71,12 +75,16 @@ export default function Chessboard({ start }: ChessboardProps = {}) {
   function choosePromotion(promotion: PromotionType) {
     if (!pending) return
     const next = playMove(record, pending.from, pending.to, promotion)
-    if (next) setRecord(next)
+    if (next) {
+      setRecord(next)
+      setOffer(null)
+    }
     setPending(null)
     setSelected(null)
   }
 
   function attemptMove(from: Position, to: Position) {
+    if (finished) return false
     const mover = pieceAt(game.pieces, from)
     const legal = getLegalMoves(game, from).some((m) => samePosition(m.to, to))
     if (legal && mover?.type === 'pawn' && to.y === lastRank(mover.team)) {
@@ -86,6 +94,7 @@ export default function Chessboard({ start }: ChessboardProps = {}) {
     const next = playMove(record, from, to)
     if (next) {
       setRecord(next)
+      setOffer(null)
       setSelected(null)
     }
     return next !== null
@@ -125,8 +134,19 @@ export default function Chessboard({ start }: ChessboardProps = {}) {
     setDrag(null)
   }
 
+  /** Ends the game with the given record, if the rules allow it, and clears any open offer. */
+  function finish(next: GameRecord | null) {
+    if (!next) return
+    setRecord(next)
+    setOffer(null)
+    setPending(null)
+    setSelected(null)
+    setDrag(null)
+  }
+
   function newGame() {
     setRecord(startRecord())
+    setOffer(null)
     setPending(null)
     setSelected(null)
     setDrag(null)
@@ -156,8 +176,35 @@ export default function Chessboard({ start }: ChessboardProps = {}) {
     <div className="game">
       <div className="game-bar">
         <p role="status" className={`game-status ${game.status}`}>
-          {statusText(game)}
+          {statusText(record)}
         </p>
+        {!finished && (
+          <>
+            <button type="button" onClick={() => finish(resign(record, game.turn))}>
+              Resign
+            </button>
+            {offer ? (
+              <>
+                <span>{offer === 'white' ? 'White' : 'Black'} offers a draw</span>
+                <button type="button" onClick={() => finish(agreeDraw(record))}>
+                  Accept
+                </button>
+                <button type="button" onClick={() => setOffer(null)}>
+                  Decline
+                </button>
+              </>
+            ) : (
+              <button type="button" onClick={() => setOffer(game.turn)}>
+                Offer draw
+              </button>
+            )}
+            {claimable && (
+              <button type="button" onClick={() => finish(claimDraw(record))}>
+                Claim draw
+              </button>
+            )}
+          </>
+        )}
         <button type="button" onClick={newGame}>
           New game
         </button>

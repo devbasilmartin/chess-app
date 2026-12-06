@@ -6,7 +6,8 @@
 
 .game-bar {
   display: flex;
-  width: 100%;
+  flex-wrap: wrap; /* the buttons drop to a second line on a phone instead of widening the page */
+  width: min(92vw, calc(100vh - 100px), 800px); /* same width as the board */
   align-items: center;
   justify-content: space-between;
   gap: 12px;
