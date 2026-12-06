@@ -30,10 +30,11 @@ export interface CastlingRights {
 
 /**
  * 'playing' and 'check' mean the game goes on. The others end it:
- * 'checkmate' (5.1.1), 'stalemate' (5.2.1), 'seventy-five-move' (9.6.2, 75 moves each with no pawn move or capture)
- * and 'fivefold-repetition' (9.6.1, set by playMove in history.ts because it needs the earlier positions).
+ * 'checkmate' (5.1.1), 'stalemate' (5.2.1), 'seventy-five-move' (9.6.2, 75 moves each with no pawn move or capture),
+ * 'fivefold-repetition' (9.6.1, set by playMove in history.ts because it needs the earlier positions)
+ * and 'dead-position' (5.2.2, no possible checkmate: K v K, a lone bishop or knight, or only same-coloured bishops).
  */
-export type GameStatus = 'playing' | 'check' | 'checkmate' | 'stalemate' | 'seventy-five-move' | 'fivefold-repetition'
+export type GameStatus = 'playing' | 'check' | 'checkmate' | 'stalemate' | 'seventy-five-move' | 'fivefold-repetition' | 'dead-position'
 
 /** The whole game at one moment. Never mutated: every move returns a new GameState. */
 export interface GameState {
